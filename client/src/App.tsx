@@ -87,8 +87,12 @@ function Sidebar({ active, setActive, user, logout }: { active: string; setActiv
   ] as const;
   return (
     <aside className="sidebar">
-      <div className="sidebar-brand"><div className="mini-mark"><ShieldCheck size={19} /></div><strong>Legal Integrity</strong></div>
+      <div className="sidebar-brand">
+        <div className="mini-mark"><ShieldCheck size={20} /></div>
+        <div className="brand-copy"><strong>Legal Integrity</strong><span>JUSTICE · ACCOUNTABILITY</span></div>
+      </div>
       <nav>
+        <div className="nav-label">WORKSPACE</div>
         {items.map(([label, Icon]) => (
           <button key={label} className={active === label ? "nav-item active" : "nav-item"} onClick={() => setActive(label)}>
             <Icon size={19} /><span>{label}</span>
@@ -120,8 +124,8 @@ function Dashboard({ setActive, setSelectedCase }: { setActive: (value: string) 
   return (
     <div className="page">
       <header className="topbar">
-        <div><div className="eyebrow">OVERVIEW</div><h1>Dashboard</h1></div>
-        <div className="top-actions"><button className="icon-button"><Bell size={19} /></button><button className="primary" onClick={() => setActive("Cases")}><Plus size={17} /> New case</button></div>
+        <div className="page-heading"><div className="eyebrow">ACC · CASE OVERSIGHT</div><h1>Dashboard</h1><p>Stay on top of intake, priority and case progress.</p></div>
+        <div className="top-actions"><button className="icon-button" aria-label="Notifications"><Bell size={19} /></button><button className="primary" onClick={() => setActive("Cases")}><Plus size={17} /> New case</button></div>
       </header>
       <div className="stats-grid">
         {stats.map(([label, value, Icon, tone]) => (
@@ -187,7 +191,7 @@ function Cases({ setSelectedCase }: { setSelectedCase: (id: number) => void }) {
 
   return (
     <div className="page">
-      <header className="topbar"><div><div className="eyebrow">CASE MANAGEMENT</div><h1>Cases</h1></div><button className="primary" onClick={() => setModal(true)}><Plus size={17} /> Register case</button></header>
+      <header className="topbar"><div className="page-heading"><div className="eyebrow">ACC · CASE MANAGEMENT</div><h1>Cases</h1><p>Register, review and move complaints through the process.</p></div><button className="primary" onClick={() => setModal(true)}><Plus size={17} /> Register case</button></header>
       <section className="panel cases-panel">
         <div className="filter-row">
           <div className="search-box"><Search size={18} /><input placeholder="Search by title, reference or complainant..." value={query} onChange={(e) => setQuery(e.target.value)} /></div>
