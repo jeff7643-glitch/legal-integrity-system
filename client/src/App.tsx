@@ -14,6 +14,15 @@ type CaseItem = {
   complainant_phone: string; assignee_name: string; evidence_count: number; updated_at: string;
 };
 
+function LoginBackdrop() {
+  return (
+    <>
+      <img className="login-backdrop-image login-backdrop-flag" src={publicAsset("kenyan-flag.jpg")} alt="" aria-hidden="true" />
+      <img className="login-backdrop-image login-backdrop-seal" src={publicAsset("kenya-coat-of-arms-photo.jpg")} alt="" aria-hidden="true" />
+    </>
+  );
+}
+
 const api = {
   async request(path: string, options: RequestInit = {}) {
     const token = localStorage.getItem("lis_token");
@@ -34,6 +43,7 @@ const api = {
 function StaticSignIn() {
   return (
     <main className="login-page">
+      <LoginBackdrop />
       <section className="login-brand">
         <div className="brand-mark"><img src={publicAsset("kenya-coat-of-arms-photo.jpg")} alt="Coat of Arms of Kenya" /></div>
         <h1>Legal Integrity<br />System</h1>
@@ -82,6 +92,7 @@ function Login({ onLogin }: { onLogin: (user: User) => void }) {
 
   return (
     <main className="login-page">
+      <LoginBackdrop />
       <section className="login-brand">
         <div className="brand-mark"><img src={publicAsset("kenya-coat-of-arms-photo.jpg")} alt="Coat of Arms of Kenya" /></div>
         <h1>Legal Integrity<br />System</h1>
