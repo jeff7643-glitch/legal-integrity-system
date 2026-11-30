@@ -4,7 +4,7 @@ services:
     environment:
       POSTGRES_DB: legal_integrity
       POSTGRES_USER: lis
-      POSTGRES_PASSWORD: lis_password
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
     volumes:
       - postgres_data:/var/lib/postgresql/data
     ports:
@@ -20,12 +20,11 @@ services:
       context: .
       dockerfile: Dockerfile
     environment:
-      DATABASE_URL: postgres://lis:lis_password@db:5432/legal_integrity
-      JWT_SECRET: change-this-secret-in-production
-      ADMIN_EMAIL: admin@lis.go.ke
-      ADMIN_PASSWORD: Admin@123
-      ADMIN_NAME: Alex Mwangi
-      SEED_DEMO_DATA: "true"
+      DATABASE_URL: postgres://lis:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@db:5432/legal_integrity
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:?Set ADMIN_EMAIL in .env}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Set ADMIN_PASSWORD in .env}
+      ADMIN_NAME: ${ADMIN_NAME:-System Administrator}
       NODE_ENV: production
       PORT: 3001
     volumes:

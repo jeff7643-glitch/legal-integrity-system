@@ -19,15 +19,13 @@ services:
       - key: JWT_SECRET
         generateValue: true
       - key: ADMIN_EMAIL
-        value: admin@lis.go.ke
+        sync: false
       - key: ADMIN_PASSWORD
         generateValue: true
       - key: ADMIN_NAME
         value: System Administrator
       - key: NODE_ENV
         value: production
-      - key: SEED_DEMO_DATA
-        value: "false"
 
 databases:
   - name: legal-integrity-db

@@ -220,36 +220,16 @@ app.use((error: unknown, _req: Request, res: Response, _next: NextFunction) => {
 async function seed() {
   const count = await pool.query("SELECT count(*)::int AS count FROM users");
   if (count.rows[0].count === 0) {
-    const adminEmail = process.env.ADMIN_EMAIL || (process.env.NODE_ENV === "production" ? "" : "admin@lis.go.ke");
-    const adminPassword = process.env.ADMIN_PASSWORD || (process.env.NODE_ENV === "production" ? "" : "Admin@123");
+    const adminEmail = process.env.ADMIN_EMAIL;
+    const adminPassword = process.env.ADMIN_PASSWORD;
     if (!adminEmail || !adminPassword) {
       throw new Error("ADMIN_EMAIL and ADMIN_PASSWORD must be configured before creating the first user");
     }
     const passwordHash = await bcrypt.hash(adminPassword, 12);
     await pool.query(
       "INSERT INTO users (name, email, password_hash, role) VALUES ($1,$2,$3,$4)",
-      [process.env.ADMIN_NAME || "Alex Mwangi", adminEmail.trim().toLowerCase(), passwordHash, "Administrator"]
+      [process.env.ADMIN_NAME || "System Administrator", adminEmail.trim().toLowerCase(), passwordHash, "Administrator"]
     );
-  }
-  if (process.env.NODE_ENV === "production" && process.env.SEED_DEMO_DATA !== "true") return;
-  const caseCount = await pool.query("SELECT count(*)::int AS count FROM cases");
-  if (caseCount.rows[0].count === 0) {
-    const user = await pool.query("SELECT id FROM users LIMIT 1");
-    const assigneeId = user.rows[0].id;
-    const seeds = [
-      ["ACC-2026-0001", "Unlawful detention complaint", "Complainant alleges detention beyond the statutory period.", "Human Rights", "critical", "Investigating", "Mary Wanjiku"],
-      ["ACC-2026-0002", "Procurement irregularity", "Alleged irregular procurement process in a public office.", "Corruption", "high", "Under Review", "James Otieno"],
-      ["ACC-2026-0003", "Police misconduct report", "Complaint concerning conduct during a public gathering.", "Police Misconduct", "medium", "New", "Grace Achieng"],
-      ["ACC-2026-0004", "Public service discrimination", "Denial of services allegedly based on ethnicity.", "Discrimination", "high", "Awaiting Evidence", "Peter Kamau"],
-      ["ACC-2026-0005", "Abuse of office", "Conflict of interest in tender award process.", "Abuse of Office", "medium", "Resolved", "Esther Njeri"]
-    ];
-    for (const [reference, title, description, category, priority, status, complainant] of seeds) {
-      await pool.query(
-        `INSERT INTO cases (reference,title,description,category,priority,status,complainant_name,assignee_id,created_by)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$8)`,
-        [reference, title, description, category, priority, status, complainant, assigneeId]
-      );
-    }
   }
 }
 

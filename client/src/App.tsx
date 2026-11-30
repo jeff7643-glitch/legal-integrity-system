@@ -4,9 +4,7 @@ import {
   Settings, ShieldCheck, Upload, UserRound, Users, Plus, ChevronRight,
   Bell, Clock3, AlertTriangle, CheckCircle2, ArrowRight
 } from "lucide-react";
-import { requestDemoApi } from "./demoApi";
-
-const demoMode = import.meta.env.VITE_DEMO_MODE === "true";
+const uiOnly = import.meta.env.VITE_UI_ONLY === "true";
 const publicAsset = (name: string) => `${import.meta.env.BASE_URL}images/${name}`;
 
 type User = { id: number; name: string; email: string; role: string };
@@ -18,7 +16,6 @@ type CaseItem = {
 
 const api = {
   async request(path: string, options: RequestInit = {}) {
-    if (demoMode) return requestDemoApi(path, options);
     const token = localStorage.getItem("lis_token");
     const response = await fetch(path, {
       ...options,
@@ -34,9 +31,37 @@ const api = {
   }
 };
 
+function StaticSignIn() {
+  return (
+    <main className="login-page">
+      <section className="login-brand">
+        <div className="brand-mark"><img src={publicAsset("kenya-coat-of-arms-photo.jpg")} alt="Coat of Arms of Kenya" /></div>
+        <h1>Legal Integrity<br />System</h1>
+        <p>Accountability and justice for Kenya</p>
+        <div className="login-brand-note">ADVOCATES COMPLAINTS COMMISSION</div>
+      </section>
+      <section className="login-panel">
+        <div className="login-card">
+          <div className="eyebrow">AUTHORIZED PERSONNEL</div>
+          <h2>Staff sign in</h2>
+          <p className="login-intro">Access the case management workspace securely.</p>
+          <div className="connection-notice">
+            <span className="connection-dot" />
+            <div><strong>Sign-in service not connected</strong><small>This GitHub-hosted page is the interface only. No credentials or case data are accepted here.</small></div>
+          </div>
+          <label>Email address<input type="email" placeholder="name@organization.go.ke" disabled /></label>
+          <label>Password<input type="password" placeholder="Enter your password" disabled /></label>
+          <button className="primary full" disabled>Sign-in unavailable</button>
+          <div className="login-footer">Operational casework requires the privately hosted application and configured backend.</div>
+        </div>
+      </section>
+    </main>
+  );
+}
+
 function Login({ onLogin }: { onLogin: (user: User) => void }) {
-  const [email, setEmail] = useState("admin@lis.go.ke");
-  const [password, setPassword] = useState("Admin@123");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -58,7 +83,7 @@ function Login({ onLogin }: { onLogin: (user: User) => void }) {
   return (
     <main className="login-page">
       <section className="login-brand">
-        <div className="brand-mark"><ShieldCheck size={30} /></div>
+        <div className="brand-mark"><img src={publicAsset("kenya-coat-of-arms-photo.jpg")} alt="Coat of Arms of Kenya" /></div>
         <h1>Legal Integrity<br />System</h1>
         <p>Accountability and justice for Kenya</p>
       </section>
@@ -74,7 +99,6 @@ function Login({ onLogin }: { onLogin: (user: User) => void }) {
             <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
           </label>
           <button className="primary full" disabled={loading}>{loading ? "Signing in..." : "Sign in"}</button>
-          <div className="demo-note">Demo: admin@lis.go.ke / Admin@123</div>
         </form>
       </section>
     </main>
@@ -280,9 +304,8 @@ function Placeholder({ title }: { title: string }) {
   return <div className="page"><header className="topbar"><div><div className="eyebrow">SYSTEM MODULE</div><h1>{title}</h1></div></header><section className="panel placeholder"><ShieldCheck size={38} /><h2>{title} module</h2><p>This module is ready to connect to the case-management API and is included in the initial workspace structure.</p></section></div>;
 }
 
-export default function App() {
+function AuthenticatedApp() {
   const [tokenUser, setTokenUser] = useState<User | null>(() => {
-    if (demoMode) return { id: 1, name: "Demo Case Officer", email: "demo@example.invalid", role: "Case Officer" };
     const raw = localStorage.getItem("lis_user");
     return raw ? JSON.parse(raw) : null;
   });
@@ -301,11 +324,10 @@ export default function App() {
   }
 
   function login(user: User) {
-    if (!demoMode) localStorage.setItem("lis_user", JSON.stringify(user));
+    localStorage.setItem("lis_user", JSON.stringify(user));
     setTokenUser(user);
   }
   function logout() {
-    if (demoMode) return;
     localStorage.removeItem("lis_token");
     localStorage.removeItem("lis_user");
     setTokenUser(null);
@@ -319,11 +341,10 @@ export default function App() {
           <div className="masthead-mark"><img src={publicAsset("kenya-coat-of-arms-photo.jpg")} alt="Photograph of the Coat of Arms of Kenya" /></div>
           <div><span>ADVOCATES COMPLAINTS COMMISSION</span><strong>Legal Integrity System</strong></div>
         </div>
-        <div className="masthead-meta"><span className="kenya-stripe" aria-hidden="true"><i /><i /><i /></span><span>REPUBLIC OF KENYA</span><span className="masthead-divider" /><span>PUBLIC DEMO</span></div>
+        <div className="masthead-meta"><span className="kenya-stripe" aria-hidden="true"><i /><i /><i /></span><span>REPUBLIC OF KENYA</span><span className="masthead-divider" /><span>SECURE PORTAL</span></div>
       </header>
       <Sidebar active={active} setActive={(value) => { setActive(value); setSelectedCase(null); }} user={tokenUser} logout={logout} />
       <main className="main-area">
-        {demoMode && <div className="demo-banner"><strong>PUBLIC STATIC DEMO</strong><span>Fictional sample data only. Changes reset on refresh; files aren’t uploaded or stored.</span></div>}
         {selectedCase ? <CaseDetail id={selectedCase} onBack={() => setSelectedCase(null)} /> :
           active === "Dashboard" ? <Dashboard setActive={setActive} setSelectedCase={setSelectedCase} onOpenIntake={openIntake} onSearch={searchCases} /> :
           active === "Cases" ? <Cases setSelectedCase={setSelectedCase} initialQuery={caseQuery} openNewCase={openNewCase} onNewCaseOpened={() => setOpenNewCase(false)} /> :
@@ -331,6 +352,10 @@ export default function App() {
       </main>
     </div>
   );
+}
+
+export default function App() {
+  return uiOnly ? <StaticSignIn /> : <AuthenticatedApp />;
 }
 
 function CaseDetail({ id, onBack }: { id: number; onBack: () => void }) {
@@ -356,10 +381,8 @@ function CaseDetail({ id, onBack }: { id: number; onBack: () => void }) {
         <section className="panel detail-main">
           <div className="detail-section"><span>DESCRIPTION</span><p>{data.description || "No description provided."}</p></div>
           <div className="detail-section"><span>EVIDENCE</span>
-            <label className="upload-zone"><Upload size={20} /><strong>{demoMode ? "Try a sample upload" : "Upload evidence"}</strong><small>{demoMode ? "File contents are discarded in this demo" : "PDF, images or documents up to 25 MB"}</small><input type="file" onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])} /></label>
-            <div className="evidence-list">{data.evidence?.map((e: any) => demoMode ?
-              <div className="evidence-item" key={e.id}><FileText size={17} /><div><strong>{e.name}</strong><small>{Math.round(e.size_bytes / 1024)} KB · sample metadata only</small></div></div> :
-              <a key={e.id} href={`/api/evidence/${e.id}/download`}><FileText size={17} /><div><strong>{e.name}</strong><small>{Math.round(e.size_bytes / 1024)} KB</small></div></a>)}</div>
+            <label className="upload-zone"><Upload size={20} /><strong>Upload evidence</strong><small>PDF, images or documents up to 25 MB</small><input type="file" onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])} /></label>
+            <div className="evidence-list">{data.evidence?.map((e: any) => <a key={e.id} href={`/api/evidence/${e.id}/download`}><FileText size={17} /><div><strong>{e.name}</strong><small>{Math.round(e.size_bytes / 1024)} KB</small></div></a>)}</div>
           </div>
           <div className="detail-section"><span>ACTIVITY</span><div className="timeline">{data.logs?.map((log: any) => <div key={log.id}><div className="timeline-dot" /><div><strong>{log.action}</strong><p>{log.details}</p><small>{new Date(log.created_at).toLocaleString()}</small></div></div>)}</div></div>
         </section>

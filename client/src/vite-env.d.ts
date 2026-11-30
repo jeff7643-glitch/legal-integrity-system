@@ -1,7 +1,7 @@
 /// <reference types="vite/client" />
 
 interface ImportMetaEnv {
-  readonly VITE_DEMO_MODE?: string;
+  readonly VITE_UI_ONLY?: string;
 }
 
 interface ImportMeta {

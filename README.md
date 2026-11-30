@@ -19,34 +19,28 @@ A full-stack case-management system for the Advocates Complaints Commission.
    npm install
    ```
 
-2. Start PostgreSQL with Docker:
-
-   ```bash
-   docker compose up -d db
-   ```
-
-3. Copy the environment template:
+2. Copy the environment template:
 
    ```bash
    cp .env.example .env
    ```
 
+3. Set `POSTGRES_PASSWORD`, a strong `JWT_SECRET`, `ADMIN_EMAIL`, and a unique
+   `ADMIN_PASSWORD` in `.env`. Use a URL-safe database password. The first
+   configured administrator is created only when the users table is empty.
+
 4. Run the application:
 
    ```bash
+   docker compose up -d db
    npm run dev
    ```
 
 The interface is available at `http://localhost:5173`.
 
-Demo account:
-
-- Email: `admin@lis.go.ke`
-- Password: `Admin@123`
-
 ## Docker deployment
 
-For local development only (uses demo credentials and sample records):
+For local development:
 
 ```bash
 docker compose up --build -d
@@ -54,15 +48,14 @@ docker compose up --build -d
 
 The application is served on `http://localhost:3001`.
 
-## Public static demo on GitHub Pages
+## GitHub Pages sign-in interface
 
-Every push to `main` builds and deploys a frontend-only demo at
+Every push to `main` builds and deploys a static sign-in interface at
 https://jeff7643-glitch.github.io/legal-integrity-system/.
 
-The demo has no real authentication, API, database, or durable storage. Its
-fictional sample records and in-browser edits reset when the page is refreshed;
-selected files are never uploaded. Do not enter real complaints, evidence, or
-personal information.
+GitHub Pages cannot run the API or database. The sign-in controls are disabled
+on this page; no credentials or case data are accepted. Use the privately
+hosted full-stack application for authenticated casework.
 
 ## Public deployment on Render
 
@@ -73,10 +66,11 @@ password secrets, and provisions persistent evidence storage.
 1. Open [Deploy to Render](https://render.com/deploy?repo=https://github.com/jeff7643-glitch/legal-integrity-system).
 2. Sign in to Render, review the Blueprint, and confirm the service and database
    plans and any costs before creating resources.
-3. After the first successful deploy, find the generated `ADMIN_PASSWORD` in
-   the web service's Render environment settings. Sign in with
-   `admin@lis.go.ke`.
+3. Configure `ADMIN_EMAIL` during Blueprint setup. After the first successful
+   deploy, find the generated `ADMIN_PASSWORD` in the web service's Render
+   environment settings and sign in with that configured email.
 
-The blueprint starts with an empty case list. Use fictitious data for public
-demos. Do not enter real complaints, evidence, or personal information until
-the system has undergone an appropriate security and privacy review.
+The blueprint starts with an empty case list and creates the initial
+administrator from its generated password. Do not store real complaints,
+evidence, or personal information until the system has undergone an appropriate
+security and privacy review.

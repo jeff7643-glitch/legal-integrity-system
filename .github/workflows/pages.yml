@@ -1,4 +1,4 @@
-name: Deploy static demo to GitHub Pages
+name: Publish sign-in interface to GitHub Pages
 
 on:
   push:
@@ -25,11 +25,11 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm ci
-      - name: Build static demo
+      - name: Build static sign-in interface
         run: npm run build -w client
         env:
           GITHUB_PAGES: "true"
-          VITE_DEMO_MODE: "true"
+          VITE_UI_ONLY: "true"
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
