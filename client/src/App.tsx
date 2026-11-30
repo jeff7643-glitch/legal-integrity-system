@@ -7,6 +7,7 @@ import {
 import { requestDemoApi } from "./demoApi";
 
 const demoMode = import.meta.env.VITE_DEMO_MODE === "true";
+const publicAsset = (name: string) => `${import.meta.env.BASE_URL}images/${name}`;
 
 type User = { id: number; name: string; email: string; role: string };
 type CaseItem = {
@@ -135,9 +136,9 @@ function Dashboard({ setActive, setSelectedCase }: { setActive: (value: string) 
           <button className="hero-action" onClick={() => setActive("Cases")}>Explore the case register <ArrowRight size={16} /></button>
         </div>
         <div className="hero-art" aria-hidden="true">
-          <div className="hero-orbit orbit-one" /><div className="hero-orbit orbit-two" />
-          <div className="hero-shield"><ShieldCheck size={48} strokeWidth={1.4} /></div>
-          <div className="hero-ribbon"><span /><span /><span /></div>
+          <img className="hero-flag" src={publicAsset("kenyan-flag.jpg")} alt="" />
+          <div className="hero-image-shade" />
+          <div className="hero-seal"><img src={publicAsset("kenya-coat-of-arms.jpg")} alt="" /></div>
           <div className="hero-caption">JUSTICE · INTEGRITY · SERVICE</div>
         </div>
       </section>
@@ -164,6 +165,11 @@ function Dashboard({ setActive, setSelectedCase }: { setActive: (value: string) 
           </div>
         </section>
       </div>
+      <section className="commitment-card">
+        <img src={publicAsset("justice-gavel.jpg")} alt="" />
+        <div className="commitment-copy"><div className="eyebrow">JUSTICE IN ACTION</div><h3>Fair process. Clear records. Accountable outcomes.</h3><p>Designed to help complaints move forward with care, consistency and transparency.</p></div>
+        <div className="commitment-stamp"><ShieldCheck size={22} /><span>INTEGRITY<br />IN SERVICE</span></div>
+      </section>
       <section className="panel recent-panel">
         <div className="panel-header"><div><span>RECENT ACTIVITY</span><h3>Latest cases</h3></div><button className="text-button" onClick={() => setActive("Cases")}>View all <ChevronRight size={15} /></button></div>
         <div className="table-wrap">
@@ -267,7 +273,7 @@ export default function App() {
     <div className="app-shell">
       <header className="institution-masthead">
         <div className="masthead-identity">
-          <div className="masthead-mark" aria-hidden="true"><ShieldCheck size={23} /></div>
+          <div className="masthead-mark"><img src={publicAsset("kenya-coat-of-arms.jpg")} alt="Coat of Arms of Kenya" /></div>
           <div><span>ADVOCATES COMPLAINTS COMMISSION</span><strong>Legal Integrity System</strong></div>
         </div>
         <div className="masthead-meta"><span className="kenya-stripe" aria-hidden="true"><i /><i /><i /></span><span>REPUBLIC OF KENYA</span><span className="masthead-divider" /><span>PUBLIC DEMO</span></div>

@@ -505,3 +505,78 @@ input:focus, select:focus, textarea:focus { border-color: var(--green); box-shad
   .hero-ribbon { right: 15%; bottom: -3px; }
   .hero-caption { bottom: -15px; font-size: 7px; }
 }
+.masthead-mark {
+  width: 48px;
+  height: 48px;
+  padding: 2px;
+  overflow: hidden;
+  border-radius: 9px;
+  background: #fff;
+}
+.masthead-mark img { width: 100%; height: 100%; display: block; object-fit: contain; mix-blend-mode: multiply; }
+.hero-art {
+  min-height: 210px;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,.2);
+  border-radius: 13px;
+  background: #173c2a;
+  isolation: isolate;
+}
+.hero-art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: linear-gradient(90deg, rgba(17,54,34,.18), rgba(17,45,29,.28) 45%, rgba(15,35,23,.68));
+}
+.hero-flag { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; opacity: .76; }
+.hero-image-shade { position: absolute; inset: 0; z-index: 1; background: linear-gradient(90deg, transparent 10%, rgba(14,39,25,.1) 40%, rgba(14,39,25,.55)); }
+.hero-seal {
+  width: 124px;
+  height: 124px;
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  padding: 6px;
+  overflow: hidden;
+  border: 2px solid rgba(223,195,126,.86);
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 12px 30px rgba(0,0,0,.3), 0 0 0 8px rgba(255,255,255,.08);
+  transform: translate(-50%, -55%);
+}
+.hero-seal img { width: 100%; height: 100%; object-fit: contain; border-radius: 50%; mix-blend-mode: multiply; }
+.hero-art .hero-caption { z-index: 2; bottom: 17px; left: 0; right: 0; text-align: center; color: #fff8df; text-shadow: 0 1px 5px rgba(0,0,0,.6); }
+.commitment-card {
+  min-height: 144px;
+  margin: 0 0 16px;
+  padding: 15px 20px 15px 15px;
+  display: grid;
+  grid-template-columns: 152px minmax(0, 1fr) 56px;
+  align-items: center;
+  gap: 20px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 5px 18px rgba(27,34,27,.035);
+}
+.commitment-card > img { width: 152px; height: 112px; object-fit: cover; object-position: center 54%; border-radius: 9px; }
+.commitment-copy .eyebrow { font-size: 9px; }
+.commitment-copy h3 { margin: 7px 0 5px; color: var(--ink); font-family: Georgia, serif; font-size: 19px; font-weight: 500; }
+.commitment-copy p { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.6; }
+.commitment-stamp { display: grid; justify-items: center; gap: 6px; color: var(--green); }
+.commitment-stamp span { color: #7d765f; font-size: 7px; font-weight: 800; letter-spacing: .12em; line-height: 1.5; text-align: center; }
+@media (max-width: 600px) {
+  .masthead-mark { width: 39px; height: 39px; }
+  .hero-art { min-height: 135px; }
+  .hero-seal { width: 82px; height: 82px; padding: 4px; }
+  .hero-art .hero-caption { bottom: 9px; font-size: 7px; }
+  .commitment-card { grid-template-columns: 78px 1fr; gap: 12px; padding: 11px; }
+  .commitment-card > img { width: 78px; height: 84px; }
+  .commitment-copy h3 { font-size: 15px; }
+  .commitment-copy p { font-size: 10px; }
+  .commitment-stamp { display: none; }
+}
