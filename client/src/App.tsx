@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import {
   BarChart3, BriefcaseBusiness, FileText, LayoutDashboard, LogOut, Search,
   Settings, ShieldCheck, Upload, UserRound, Users, Plus, ChevronRight,
-  Bell, Clock3, AlertTriangle, CheckCircle2
+  Bell, Clock3, AlertTriangle, CheckCircle2, ArrowRight
 } from "lucide-react";
 import { requestDemoApi } from "./demoApi";
 
@@ -127,6 +127,20 @@ function Dashboard({ setActive, setSelectedCase }: { setActive: (value: string) 
         <div className="page-heading"><div className="eyebrow">ACC · CASE OVERSIGHT</div><h1>Dashboard</h1><p>Stay on top of intake, priority and case progress.</p></div>
         <div className="top-actions"><button className="icon-button" aria-label="Notifications"><Bell size={19} /></button><button className="primary" onClick={() => setActive("Cases")}><Plus size={17} /> New case</button></div>
       </header>
+      <section className="welcome-hero">
+        <div className="welcome-copy">
+          <div className="hero-kicker"><span /> ACCOUNTABILITY &amp; JUSTICE</div>
+          <h2>Every complaint deserves a fair hearing.</h2>
+          <p>A considered, transparent path from intake to resolution—built around the people and cases we serve.</p>
+          <button className="hero-action" onClick={() => setActive("Cases")}>Explore the case register <ArrowRight size={16} /></button>
+        </div>
+        <div className="hero-art" aria-hidden="true">
+          <div className="hero-orbit orbit-one" /><div className="hero-orbit orbit-two" />
+          <div className="hero-shield"><ShieldCheck size={48} strokeWidth={1.4} /></div>
+          <div className="hero-ribbon"><span /><span /><span /></div>
+          <div className="hero-caption">JUSTICE · INTEGRITY · SERVICE</div>
+        </div>
+      </section>
       <div className="stats-grid">
         {stats.map(([label, value, Icon, tone]) => (
           <div className="stat-card" key={label}><div className={`stat-icon ${tone}`}><Icon size={21} /></div><div><span>{label}</span><strong>{value}</strong></div></div>
@@ -251,6 +265,13 @@ export default function App() {
 
   return (
     <div className="app-shell">
+      <header className="institution-masthead">
+        <div className="masthead-identity">
+          <div className="masthead-mark" aria-hidden="true"><ShieldCheck size={23} /></div>
+          <div><span>ADVOCATES COMPLAINTS COMMISSION</span><strong>Legal Integrity System</strong></div>
+        </div>
+        <div className="masthead-meta"><span className="kenya-stripe" aria-hidden="true"><i /><i /><i /></span><span>REPUBLIC OF KENYA</span><span className="masthead-divider" /><span>PUBLIC DEMO</span></div>
+      </header>
       <Sidebar active={active} setActive={(value) => { setActive(value); setSelectedCase(null); }} user={tokenUser} logout={logout} />
       <main className="main-area">
         {demoMode && <div className="demo-banner"><strong>PUBLIC STATIC DEMO</strong><span>Fictional sample data only. Changes reset on refresh; files aren’t uploaded or stored.</span></div>}
