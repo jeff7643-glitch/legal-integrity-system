@@ -112,8 +112,15 @@ function Sidebar({ active, setActive, user, logout }: { active: string; setActiv
   );
 }
 
-function Dashboard({ setActive, setSelectedCase }: { setActive: (value: string) => void; setSelectedCase: (id: number) => void }) {
+function Dashboard({ setActive, setSelectedCase, onOpenIntake, onSearch }: {
+  setActive: (value: string) => void;
+  setSelectedCase: (id: number) => void;
+  onOpenIntake: () => void;
+  onSearch: (query: string) => void;
+}) {
   const [data, setData] = useState<any>(null);
+  const [caseLookup, setCaseLookup] = useState("");
+  const [showProcess, setShowProcess] = useState(false);
   useEffect(() => { api.request("/api/dashboard").then(setData).catch(console.error); }, []);
   if (!data) return <div className="loading">Loading dashboard...</div>;
   const stats = [
@@ -126,14 +133,18 @@ function Dashboard({ setActive, setSelectedCase }: { setActive: (value: string) 
     <div className="page">
       <header className="topbar">
         <div className="page-heading"><div className="eyebrow">ACC · CASE OVERSIGHT</div><h1>Dashboard</h1><p>Stay on top of intake, priority and case progress.</p></div>
-        <div className="top-actions"><button className="icon-button" aria-label="Notifications"><Bell size={19} /></button><button className="primary" onClick={() => setActive("Cases")}><Plus size={17} /> New case</button></div>
+        <div className="top-actions"><button className="icon-button" aria-label="Notifications" title="No new notifications"><Bell size={19} /></button><button className="primary" onClick={onOpenIntake}><Plus size={17} /> New case</button></div>
       </header>
       <section className="welcome-hero">
         <div className="welcome-copy">
           <div className="hero-kicker"><span /> ACCOUNTABILITY &amp; JUSTICE</div>
           <h2>Every complaint deserves a fair hearing.</h2>
           <p>A considered, transparent path from intake to resolution—built around the people and cases we serve.</p>
-          <button className="hero-action" onClick={() => setActive("Cases")}>Explore the case register <ArrowRight size={16} /></button>
+          <form className="hero-search" onSubmit={(event) => { event.preventDefault(); onSearch(caseLookup.trim()); }}>
+            <Search size={17} />
+            <input aria-label="Search cases" placeholder="Search a case reference or title" value={caseLookup} onChange={(event) => setCaseLookup(event.target.value)} />
+            <button type="submit">Search</button>
+          </form>
         </div>
         <div className="hero-art" aria-hidden="true">
           <img className="hero-flag" src={publicAsset("kenyan-flag.jpg")} alt="" />
@@ -141,6 +152,15 @@ function Dashboard({ setActive, setSelectedCase }: { setActive: (value: string) 
           <div className="hero-seal"><img src={publicAsset("kenya-coat-of-arms.jpg")} alt="" /></div>
           <div className="hero-caption">JUSTICE · INTEGRITY · SERVICE</div>
         </div>
+      </section>
+      <section className="portal-services">
+        <div className="services-heading"><div><div className="eyebrow">ONLINE SERVICES</div><h3>How can we help?</h3></div><span>Choose a service to get started</span></div>
+        <div className="service-shortcuts">
+          <button className="service-shortcut" onClick={onOpenIntake}><span className="shortcut-icon red"><Plus size={19} /></span><span><strong>Submit a complaint</strong><small>Start a new case record</small></span><ArrowRight size={16} /></button>
+          <button className="service-shortcut" onClick={() => onSearch(caseLookup.trim())}><span className="shortcut-icon green"><Search size={18} /></span><span><strong>Track a case</strong><small>Find status and activity</small></span><ArrowRight size={16} /></button>
+          <button className="service-shortcut" onClick={() => setShowProcess((open) => !open)} aria-expanded={showProcess}><span className="shortcut-icon gold"><ShieldCheck size={18} /></span><span><strong>How the process works</strong><small>Review the complaint journey</small></span><ArrowRight size={16} /></button>
+        </div>
+        {showProcess && <div className="process-guide"><div><b>01</b><span><strong>Submit</strong><small>Record the complaint and key details.</small></span></div><div><b>02</b><span><strong>Review</strong><small>Assess the matter and request any evidence.</small></span></div><div><b>03</b><span><strong>Resolve</strong><small>Track progress through a documented outcome.</small></span></div></div>}
       </section>
       <div className="stats-grid">
         {stats.map(([label, value, Icon, tone]) => (
@@ -184,7 +204,12 @@ function Dashboard({ setActive, setSelectedCase }: { setActive: (value: string) 
   );
 }
 
-function Cases({ setSelectedCase }: { setSelectedCase: (id: number) => void }) {
+function Cases({ setSelectedCase, initialQuery, openNewCase, onNewCaseOpened }: {
+  setSelectedCase: (id: number) => void;
+  initialQuery: string;
+  openNewCase: boolean;
+  onNewCaseOpened: () => void;
+}) {
   const [cases, setCases] = useState<CaseItem[]>([]);
   const [users, setUsers] = useState<any[]>([]);
   const [query, setQuery] = useState("");
@@ -200,6 +225,13 @@ function Cases({ setSelectedCase }: { setSelectedCase: (id: number) => void }) {
   }
   useEffect(() => { load(); api.request("/api/users").then(setUsers).catch(console.error); }, []);
   useEffect(() => { const timer = setTimeout(load, 250); return () => clearTimeout(timer); }, [query, status]);
+  useEffect(() => { setQuery(initialQuery); }, [initialQuery]);
+  useEffect(() => {
+    if (openNewCase) {
+      setModal(true);
+      onNewCaseOpened();
+    }
+  }, [openNewCase, onNewCaseOpened]);
 
   async function createCase(e: React.FormEvent) {
     e.preventDefault();
@@ -256,6 +288,17 @@ export default function App() {
   });
   const [active, setActive] = useState("Dashboard");
   const [selectedCase, setSelectedCase] = useState<number | null>(null);
+  const [caseQuery, setCaseQuery] = useState("");
+  const [openNewCase, setOpenNewCase] = useState(false);
+
+  function openIntake() {
+    setActive("Cases");
+    setOpenNewCase(true);
+  }
+  function searchCases(query: string) {
+    setCaseQuery(query);
+    setActive("Cases");
+  }
 
   function login(user: User) {
     if (!demoMode) localStorage.setItem("lis_user", JSON.stringify(user));
@@ -273,7 +316,7 @@ export default function App() {
     <div className="app-shell">
       <header className="institution-masthead">
         <div className="masthead-identity">
-          <div className="masthead-mark"><img src={publicAsset("kenya-coat-of-arms.jpg")} alt="Coat of Arms of Kenya" /></div>
+          <div className="masthead-mark"><img src={publicAsset("kenya-coat-of-arms-photo.jpg")} alt="Photograph of the Coat of Arms of Kenya" /></div>
           <div><span>ADVOCATES COMPLAINTS COMMISSION</span><strong>Legal Integrity System</strong></div>
         </div>
         <div className="masthead-meta"><span className="kenya-stripe" aria-hidden="true"><i /><i /><i /></span><span>REPUBLIC OF KENYA</span><span className="masthead-divider" /><span>PUBLIC DEMO</span></div>
@@ -282,8 +325,8 @@ export default function App() {
       <main className="main-area">
         {demoMode && <div className="demo-banner"><strong>PUBLIC STATIC DEMO</strong><span>Fictional sample data only. Changes reset on refresh; files aren’t uploaded or stored.</span></div>}
         {selectedCase ? <CaseDetail id={selectedCase} onBack={() => setSelectedCase(null)} /> :
-          active === "Dashboard" ? <Dashboard setActive={setActive} setSelectedCase={setSelectedCase} /> :
-          active === "Cases" ? <Cases setSelectedCase={setSelectedCase} /> :
+          active === "Dashboard" ? <Dashboard setActive={setActive} setSelectedCase={setSelectedCase} onOpenIntake={openIntake} onSearch={searchCases} /> :
+          active === "Cases" ? <Cases setSelectedCase={setSelectedCase} initialQuery={caseQuery} openNewCase={openNewCase} onNewCaseOpened={() => setOpenNewCase(false)} /> :
           <Placeholder title={active} />}
       </main>
     </div>
