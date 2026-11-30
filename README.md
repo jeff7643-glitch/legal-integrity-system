@@ -54,6 +54,16 @@ docker compose up --build -d
 
 The application is served on `http://localhost:3001`.
 
+## Public static demo on GitHub Pages
+
+Every push to `main` builds and deploys a frontend-only demo at
+https://jeff7643-glitch.github.io/legal-integrity-system/.
+
+The demo has no real authentication, API, database, or durable storage. Its
+fictional sample records and in-browser edits reset when the page is refreshed;
+selected files are never uploaded. Do not enter real complaints, evidence, or
+personal information.
+
 ## Public deployment on Render
 
 The repository includes a Render Blueprint that deploys the API and React app,

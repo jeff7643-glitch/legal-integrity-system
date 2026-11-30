@@ -44,6 +44,9 @@ input:focus, select:focus, textarea:focus { border-color: #3d668e; box-shadow: 0
 .icon-button { width: 36px; height: 36px; border: 1px solid #dde3e8; border-radius: 8px; background: white; color: #697786; display: grid; place-items: center; }
 .sidebar .icon-button { border: 0; background: transparent; color: #b9c7d6; }
 .main-area { min-width: 0; }
+.demo-banner { min-height: 42px; background: #fff3e5; border-bottom: 1px solid #f1d7b6; color: #774a1c; display: flex; align-items: center; gap: 12px; padding: 8px 24px; font-size: 12px; }
+.demo-banner strong { letter-spacing: .08em; }
+.demo-banner span { color: #8d6a45; }
 .page { max-width: 1440px; margin: 0 auto; padding: 28px 34px 40px; }
 .topbar { height: 78px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
 .topbar h1 { font-family: Georgia, serif; margin: 5px 0 0; font-size: 34px; }
@@ -94,6 +97,7 @@ td strong { display: block; color: #26394b; } td span { display: block; color: #
 .detail-section { border-bottom: 1px solid #edf0f2; padding: 0 0 22px; margin-bottom: 22px; }.detail-section > span, .complainant > span { color: #9a6a45; font-size: 10px; font-weight: 800; letter-spacing: .12em; }.detail-section p { line-height: 1.7; color: #596776; }
 .upload-zone { margin-top: 12px; min-height: 90px; border: 1px dashed #bcc8d2; border-radius: 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #557087; cursor: pointer; }.upload-zone input { display: none; }.upload-zone strong { margin-top: 5px; }.upload-zone small { color: #98a3ae; margin-top: 3px; }
 .evidence-list { display: grid; gap: 8px; margin-top: 10px; }.evidence-list a { height: 52px; border: 1px solid #edf0f2; border-radius: 8px; display: flex; align-items: center; gap: 10px; padding: 0 12px; color: #557087; text-decoration: none; }.evidence-list small { display: block; color: #98a3ae; }
+.evidence-item { height: 52px; border: 1px solid #edf0f2; border-radius: 8px; display: flex; align-items: center; gap: 10px; padding: 0 12px; color: #557087; }
 .timeline { margin-top: 14px; }.timeline > div { display: grid; grid-template-columns: 18px 1fr; }.timeline-dot { width: 8px; height: 8px; border-radius: 50%; background: #d78442; margin-top: 5px; }.timeline strong { font-size: 13px; }.timeline p { margin: 3px 0; }.timeline small { color: #98a3ae; }
 .detail-side label { margin-bottom: 14px; }.side-divider { border-top: 1px solid #edf0f2; margin: 20px 0; }.person-row { display: flex; align-items: center; gap: 8px; margin-top: 12px; }.complainant p { color: #718090; font-size: 12px; margin: 7px 0 0 42px; }
 @media (max-width: 900px) {

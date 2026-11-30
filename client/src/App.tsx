@@ -4,6 +4,9 @@ import {
   Settings, ShieldCheck, Upload, UserRound, Users, Plus, ChevronRight,
   Bell, Clock3, AlertTriangle, CheckCircle2
 } from "lucide-react";
+import { requestDemoApi } from "./demoApi";
+
+const demoMode = import.meta.env.VITE_DEMO_MODE === "true";
 
 type User = { id: number; name: string; email: string; role: string };
 type CaseItem = {
@@ -14,6 +17,7 @@ type CaseItem = {
 
 const api = {
   async request(path: string, options: RequestInit = {}) {
+    if (demoMode) return requestDemoApi(path, options);
     const token = localStorage.getItem("lis_token");
     const response = await fetch(path, {
       ...options,
@@ -222,6 +226,7 @@ function Placeholder({ title }: { title: string }) {
 
 export default function App() {
   const [tokenUser, setTokenUser] = useState<User | null>(() => {
+    if (demoMode) return { id: 1, name: "Demo Case Officer", email: "demo@example.invalid", role: "Case Officer" };
     const raw = localStorage.getItem("lis_user");
     return raw ? JSON.parse(raw) : null;
   });
@@ -229,10 +234,11 @@ export default function App() {
   const [selectedCase, setSelectedCase] = useState<number | null>(null);
 
   function login(user: User) {
-    localStorage.setItem("lis_user", JSON.stringify(user));
+    if (!demoMode) localStorage.setItem("lis_user", JSON.stringify(user));
     setTokenUser(user);
   }
   function logout() {
+    if (demoMode) return;
     localStorage.removeItem("lis_token");
     localStorage.removeItem("lis_user");
     setTokenUser(null);
@@ -243,6 +249,7 @@ export default function App() {
     <div className="app-shell">
       <Sidebar active={active} setActive={(value) => { setActive(value); setSelectedCase(null); }} user={tokenUser} logout={logout} />
       <main className="main-area">
+        {demoMode && <div className="demo-banner"><strong>PUBLIC STATIC DEMO</strong><span>Fictional sample data only. Changes reset on refresh; files aren’t uploaded or stored.</span></div>}
         {selectedCase ? <CaseDetail id={selectedCase} onBack={() => setSelectedCase(null)} /> :
           active === "Dashboard" ? <Dashboard setActive={setActive} setSelectedCase={setSelectedCase} /> :
           active === "Cases" ? <Cases setSelectedCase={setSelectedCase} /> :
@@ -275,8 +282,10 @@ function CaseDetail({ id, onBack }: { id: number; onBack: () => void }) {
         <section className="panel detail-main">
           <div className="detail-section"><span>DESCRIPTION</span><p>{data.description || "No description provided."}</p></div>
           <div className="detail-section"><span>EVIDENCE</span>
-            <label className="upload-zone"><Upload size={20} /><strong>Upload evidence</strong><small>PDF, images or documents up to 25 MB</small><input type="file" onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])} /></label>
-            <div className="evidence-list">{data.evidence?.map((e: any) => <a key={e.id} href={`/api/evidence/${e.id}/download`}><FileText size={17} /><div><strong>{e.name}</strong><small>{Math.round(e.size_bytes / 1024)} KB</small></div></a>)}</div>
+            <label className="upload-zone"><Upload size={20} /><strong>{demoMode ? "Try a sample upload" : "Upload evidence"}</strong><small>{demoMode ? "File contents are discarded in this demo" : "PDF, images or documents up to 25 MB"}</small><input type="file" onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])} /></label>
+            <div className="evidence-list">{data.evidence?.map((e: any) => demoMode ?
+              <div className="evidence-item" key={e.id}><FileText size={17} /><div><strong>{e.name}</strong><small>{Math.round(e.size_bytes / 1024)} KB · sample metadata only</small></div></div> :
+              <a key={e.id} href={`/api/evidence/${e.id}/download`}><FileText size={17} /><div><strong>{e.name}</strong><small>{Math.round(e.size_bytes / 1024)} KB</small></div></a>)}</div>
           </div>
           <div className="detail-section"><span>ACTIVITY</span><div className="timeline">{data.logs?.map((log: any) => <div key={log.id}><div className="timeline-dot" /><div><strong>{log.action}</strong><p>{log.details}</p><small>{new Date(log.created_at).toLocaleString()}</small></div></div>)}</div></div>
         </section>
