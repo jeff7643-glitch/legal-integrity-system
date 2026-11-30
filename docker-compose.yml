@@ -22,6 +22,10 @@ services:
     environment:
       DATABASE_URL: postgres://lis:lis_password@db:5432/legal_integrity
       JWT_SECRET: change-this-secret-in-production
+      ADMIN_EMAIL: admin@lis.go.ke
+      ADMIN_PASSWORD: Admin@123
+      ADMIN_NAME: Alex Mwangi
+      SEED_DEMO_DATA: "true"
       NODE_ENV: production
       PORT: 3001
     volumes:

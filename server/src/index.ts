@@ -20,6 +20,15 @@ app.use(express.json({ limit: "2mb" }));
 
 type AuthedRequest = Request & { user?: { id: number; name: string; role: string } };
 
+app.get("/api/health", async (_req, res, next) => {
+  try {
+    await pool.query("SELECT 1");
+    res.json({ status: "ok" });
+  } catch (error) {
+    next(error);
+  }
+});
+
 function auth(req: AuthedRequest, res: Response, next: NextFunction) {
   const token = req.headers.authorization?.replace(/^Bearer\s+/i, "");
   if (!token) return res.status(401).json({ error: "Authentication required" });
@@ -211,12 +220,18 @@ app.use((error: unknown, _req: Request, res: Response, _next: NextFunction) => {
 async function seed() {
   const count = await pool.query("SELECT count(*)::int AS count FROM users");
   if (count.rows[0].count === 0) {
-    const passwordHash = await bcrypt.hash("Admin@123", 12);
+    const adminEmail = process.env.ADMIN_EMAIL || (process.env.NODE_ENV === "production" ? "" : "admin@lis.go.ke");
+    const adminPassword = process.env.ADMIN_PASSWORD || (process.env.NODE_ENV === "production" ? "" : "Admin@123");
+    if (!adminEmail || !adminPassword) {
+      throw new Error("ADMIN_EMAIL and ADMIN_PASSWORD must be configured before creating the first user");
+    }
+    const passwordHash = await bcrypt.hash(adminPassword, 12);
     await pool.query(
       "INSERT INTO users (name, email, password_hash, role) VALUES ($1,$2,$3,$4)",
-      ["Alex Mwangi", "admin@lis.go.ke", passwordHash, "Administrator"]
+      [process.env.ADMIN_NAME || "Alex Mwangi", adminEmail.trim().toLowerCase(), passwordHash, "Administrator"]
     );
   }
+  if (process.env.NODE_ENV === "production" && process.env.SEED_DEMO_DATA !== "true") return;
   const caseCount = await pool.query("SELECT count(*)::int AS count FROM cases");
   if (caseCount.rows[0].count === 0) {
     const user = await pool.query("SELECT id FROM users LIMIT 1");
@@ -239,6 +254,9 @@ async function seed() {
 }
 
 async function start() {
+  if (process.env.NODE_ENV === "production" && !process.env.JWT_SECRET) {
+    throw new Error("JWT_SECRET must be configured in production");
+  }
   await migrate();
   await seed();
   if (process.env.NODE_ENV === "production") {

@@ -46,8 +46,27 @@ Demo account:
 
 ## Docker deployment
 
+For local development only (uses demo credentials and sample records):
+
 ```bash
 docker compose up --build -d
 ```
 
 The application is served on `http://localhost:3001`.
+
+## Public deployment on Render
+
+The repository includes a Render Blueprint that deploys the API and React app,
+creates a private PostgreSQL database, generates the JWT and initial admin
+password secrets, and provisions persistent evidence storage.
+
+1. Open [Deploy to Render](https://render.com/deploy?repo=https://github.com/jeff7643-glitch/legal-integrity-system).
+2. Sign in to Render, review the Blueprint, and confirm the service and database
+   plans and any costs before creating resources.
+3. After the first successful deploy, find the generated `ADMIN_PASSWORD` in
+   the web service's Render environment settings. Sign in with
+   `admin@lis.go.ke`.
+
+The blueprint starts with an empty case list. Use fictitious data for public
+demos. Do not enter real complaints, evidence, or personal information until
+the system has undergone an appropriate security and privacy review.
