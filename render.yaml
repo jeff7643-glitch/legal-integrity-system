@@ -24,6 +24,8 @@ services:
         generateValue: true
       - key: ADMIN_NAME
         value: System Administrator
+      - key: CORS_ORIGINS
+        value: https://jeff7643-glitch.github.io
       - key: NODE_ENV
         value: production
 
