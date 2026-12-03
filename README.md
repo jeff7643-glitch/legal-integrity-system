@@ -25,9 +25,23 @@ A full-stack case-management system for the Advocates Complaints Commission.
    cp .env.example .env
    ```
 
-3. Set `POSTGRES_PASSWORD`, a strong `JWT_SECRET`, `ADMIN_EMAIL`, and a unique
-   `ADMIN_PASSWORD` in `.env`. Use a URL-safe database password. The first
-   configured administrator is created only when the users table is empty.
+3. Set `POSTGRES_PASSWORD`, `DATABASE_URL`, a strong `JWT_SECRET`, `ADMIN_EMAIL`,
+   and an `ADMIN_PASSWORD` of at least 12 characters in `.env`. Keep the
+   password in the local environment; never put it in source control. The
+   example database URL uses the same URL-safe password as `POSTGRES_PASSWORD`.
+
+The server creates the initial administrator only when no administrator
+already exists, hashes the configured password with bcrypt, and never resets an
+existing account. To run the one-time setup explicitly after starting the
+database, use:
+
+```bash
+npm run seed:admin
+```
+
+The command runs database migrations first, reports the administrator email
+when it creates an account, and otherwise leaves existing administrators
+unchanged. Server startup performs the same safe check automatically.
 
 4. Run the application:
 

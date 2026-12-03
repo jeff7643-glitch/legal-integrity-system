@@ -16,6 +16,7 @@ import {
   AI_SYSTEM_PROMPT, AiConfigurationError, AiProvider, getAiAvailability, getAiProvider
 } from "./aiAssistance";
 import { pool, migrate } from "./db";
+import { seedInitialAdministrator } from "./adminSeed";
 
 const app = express();
 const port = Number(process.env.PORT || 3001);
@@ -579,28 +580,15 @@ app.use((error: unknown, _req: Request, res: Response, _next: NextFunction) => {
   res.status(500).json({ error: "Internal server error" });
 });
 
-async function seed() {
-  const count = await pool.query("SELECT count(*)::int AS count FROM users");
-  if (count.rows[0].count === 0) {
-    const adminEmail = process.env.ADMIN_EMAIL;
-    const adminPassword = process.env.ADMIN_PASSWORD;
-    if (!adminEmail || !adminPassword) {
-      throw new Error("ADMIN_EMAIL and ADMIN_PASSWORD must be configured before creating the first user");
-    }
-    const passwordHash = await bcrypt.hash(adminPassword, 12);
-    await pool.query(
-      "INSERT INTO users (name, email, password_hash, role) VALUES ($1,$2,$3,$4)",
-      [process.env.ADMIN_NAME || "System Administrator", adminEmail.trim().toLowerCase(), passwordHash, "Administrator"]
-    );
-  }
-}
-
 async function start() {
   if (process.env.NODE_ENV === "production" && !process.env.JWT_SECRET) {
     throw new Error("JWT_SECRET must be configured in production");
   }
   await migrate();
-  await seed();
+  const adminSeed = await seedInitialAdministrator();
+  if (adminSeed.status === "created") {
+    console.log(`Initial administrator created for ${adminSeed.email}.`);
+  }
   if (process.env.NODE_ENV === "production") {
     const clientDir = path.join(process.cwd(), "client", "dist");
     app.use(express.static(clientDir));

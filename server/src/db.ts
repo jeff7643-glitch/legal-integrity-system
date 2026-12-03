@@ -11,6 +11,7 @@ export const pool = new Pool({
 export async function migrate() {
   const candidates = [
     path.join(__dirname, "migrations"),
+    path.join(__dirname, "..", "src", "migrations"),
     path.join(process.cwd(), "server", "src", "migrations")
   ];
   const dir = candidates.find((candidate) => fs.existsSync(candidate));
