@@ -4,6 +4,9 @@ import { migrate, pool } from "./db";
 
 async function main() {
   try {
+    if (!process.env.DATABASE_URL?.trim()) {
+      throw new Error("DATABASE_URL must be configured before running the admin seed command.");
+    }
     await migrate();
     const result = await seedInitialAdministrator();
     if (result.status === "created") {
