@@ -6,7 +6,6 @@ import {
 } from "lucide-react";
 const uiOnly = import.meta.env.VITE_UI_ONLY === "true";
 const apiBaseUrl = import.meta.env.VITE_API_BASE_URL?.replace(/\/+$/, "") || "";
-const publicAsset = (name: string) => `${import.meta.env.BASE_URL}images/${name}`;
 
 type User = { id: number; name: string; email: string; role: string };
 type CaseItem = {
@@ -17,6 +16,12 @@ type CaseItem = {
 type PortalCase = {
   id: number; reference: string; title: string; category: string; status: string;
   created_at: string; updated_at: string;
+};
+type DashboardData = {
+  stats: { total: number; active: number; critical: number; this_month: number };
+  categories: Array<{ category: string; count: number }>;
+  statuses: Array<{ status: string; count: number }>;
+  recent: CaseItem[];
 };
 
 const api = {
@@ -295,14 +300,23 @@ function Dashboard({ setActive, setSelectedCase, onOpenIntake, onSearch }: {
   onOpenIntake: () => void;
   onSearch: (query: string) => void;
 }) {
-  const [data, setData] = useState<any>(null);
+  const [data, setData] = useState<DashboardData | null>(null);
+  const [loadError, setLoadError] = useState("");
   const [caseLookup, setCaseLookup] = useState("");
   const [showProcess, setShowProcess] = useState(false);
   const ai = useAiAvailability();
   const [aiInsight, setAiInsight] = useState("");
   const [aiError, setAiError] = useState("");
   const [aiLoading, setAiLoading] = useState(false);
-  useEffect(() => { api.request("/api/dashboard").then(setData).catch(console.error); }, []);
+  async function loadDashboard() {
+    setLoadError("");
+    try {
+      setData(await api.request("/api/dashboard"));
+    } catch (reason) {
+      setLoadError(reason instanceof Error ? reason.message : "Dashboard data could not be loaded.");
+    }
+  }
+  useEffect(() => { void loadDashboard(); }, []);
   async function generateTrendInsight() {
     setAiError("");
     setAiLoading(true);
@@ -315,7 +329,15 @@ function Dashboard({ setActive, setSelectedCase, onOpenIntake, onSearch }: {
       setAiLoading(false);
     }
   }
-  if (!data) return <div className="loading">Loading dashboard...</div>;
+  if (!data) return (
+    <div className="page dashboard-page">
+      <div className="dashboard-load-state" role={loadError ? "alert" : "status"}>
+        <strong>{loadError ? "Dashboard unavailable" : "Loading dashboard..."}</strong>
+        {loadError && <><p>{loadError}</p><button className="secondary" onClick={loadDashboard}>Try again</button></>}
+      </div>
+    </div>
+  );
+  const statusTotal = data.statuses.reduce((sum, row) => sum + row.count, 0);
   const stats = [
     ["Total cases", data.stats.total, BriefcaseBusiness, "navy"],
     ["Active cases", data.stats.active, Clock3, "blue"],
@@ -323,82 +345,85 @@ function Dashboard({ setActive, setSelectedCase, onOpenIntake, onSearch }: {
     ["Added this month", data.stats.this_month, CheckCircle2, "green"]
   ] as const;
   return (
-    <div className="page">
+    <div className="page dashboard-page">
       <header className="topbar">
-        <div className="page-heading"><div className="eyebrow">ACC · CASE OVERSIGHT</div><h1>Dashboard</h1><p>Stay on top of intake, priority and case progress.</p></div>
+        <div className="page-heading"><div className="eyebrow">CASE MANAGEMENT · OVERVIEW</div><h1>Dashboard</h1><p>Intake, workload and case progress at a glance.</p></div>
         <div className="top-actions"><button className="icon-button" aria-label="Notifications" title="No new notifications"><Bell size={19} /></button><button className="primary" onClick={onOpenIntake}><Plus size={17} /> New case</button></div>
       </header>
-      <section className="dashboard-intro">
-        <div className="dashboard-intro-copy">
-          <div className="eyebrow">CASEWORK OVERVIEW</div>
-          <h2>Complaint casework</h2>
-          <p>Monitor intake, priority and case progress.</p>
-        </div>
+      <section className="dashboard-toolbar" aria-label="Case tools">
         <form className="dashboard-search" onSubmit={(event) => { event.preventDefault(); onSearch(caseLookup.trim()); }}>
           <Search size={17} aria-hidden="true" />
           <input aria-label="Search cases" placeholder="Search reference, title or complainant" value={caseLookup} onChange={(event) => setCaseLookup(event.target.value)} />
           <button className="secondary" type="submit">Search</button>
         </form>
+        <button className="secondary dashboard-process-action" type="button" onClick={() => setShowProcess((open) => !open)} aria-expanded={showProcess}>
+          <ShieldCheck size={16} /> {showProcess ? "Hide case journey" : "Case journey"} <ArrowRight size={15} />
+        </button>
       </section>
-      <section className="portal-services">
-        <div className="services-heading"><div><div className="eyebrow">WORKSPACE SHORTCUTS</div><h3>Common actions</h3></div><span>Quick access</span></div>
-        <div className="service-shortcuts">
-          <button className="service-shortcut" onClick={onOpenIntake}><span className="shortcut-icon red"><Plus size={19} /></span><span><strong>Submit a complaint</strong><small>Start a new case record</small></span><ArrowRight size={16} /></button>
-          <button className="service-shortcut" onClick={() => onSearch(caseLookup.trim())}><span className="shortcut-icon green"><Search size={18} /></span><span><strong>Track a case</strong><small>Find status and activity</small></span><ArrowRight size={16} /></button>
-          <button className="service-shortcut" onClick={() => setShowProcess((open) => !open)} aria-expanded={showProcess}><span className="shortcut-icon gold"><ShieldCheck size={18} /></span><span><strong>How the process works</strong><small>Review the complaint journey</small></span><ArrowRight size={16} /></button>
-        </div>
-        {showProcess && <div className="process-guide"><div><b>01</b><span><strong>Submit</strong><small>Record the complaint and key details.</small></span></div><div><b>02</b><span><strong>Review</strong><small>Assess the matter and request any evidence.</small></span></div><div><b>03</b><span><strong>Resolve</strong><small>Track progress through a documented outcome.</small></span></div></div>}
-      </section>
+      {showProcess && <div className="process-guide dashboard-process-guide" aria-label="Complaint case journey">
+        <div><b>01</b><span><strong>Submit</strong><small>Record the complaint and key details.</small></span></div>
+        <div><b>02</b><span><strong>Review</strong><small>Assess the matter and request any evidence.</small></span></div>
+        <div><b>03</b><span><strong>Resolve</strong><small>Track progress through a documented outcome.</small></span></div>
+      </div>}
       <div className="stats-grid">
         {stats.map(([label, value, Icon, tone]) => (
           <div className="stat-card" key={label}><div className={`stat-icon ${tone}`}><Icon size={21} /></div><div><span>{label}</span><strong>{value}</strong></div></div>
         ))}
       </div>
-      <div className="dashboard-grid">
-        <section className="panel">
-          <div className="panel-header"><div><span>CASE STATUS</span><h3>Cases by status</h3></div></div>
-          <div className="status-bars">
-            {data.statuses.length ? data.statuses.map((row: any) => (
-              <div className="status-row" key={row.status}><span>{row.status}</span><div className="track"><div style={{ width: `${Math.max(12, row.count * 18)}%` }} /></div><strong>{row.count}</strong></div>
-            )) : <p className="dashboard-empty">No case activity to display yet.</p>}
+      <div className="dashboard-content-grid">
+        <section className="panel recent-panel dashboard-recent-panel">
+          <div className="panel-header"><div><span>CASE REGISTER</span><h3>Recent case activity</h3></div><button className="text-button" onClick={() => setActive("Cases")}>View all <ChevronRight size={15} /></button></div>
+          <div className="table-wrap">
+            <table><thead><tr><th>REFERENCE</th><th>CASE TITLE</th><th>STATUS</th><th>PRIORITY</th><th>ASSIGNEE</th></tr></thead><tbody>
+              {data.recent.length ? data.recent.map((c) => (
+                <tr key={c.id}>
+                  <td><button className="reference case-reference-link" onClick={() => setSelectedCase(c.id)} aria-label={`Open case ${c.reference}`}>{c.reference}</button></td>
+                  <td><strong>{c.title}</strong><span>{c.category}</span></td>
+                  <td><span className={`status status-${c.status.toLowerCase().replaceAll(" ", "-")}`}>{c.status}</span></td>
+                  <td><span className={`priority priority-${c.priority}`}>{c.priority}</span></td>
+                  <td>{c.assignee_name || "Unassigned"}</td>
+                </tr>
+              )) : <tr><td className="dashboard-empty-row" colSpan={5}>No cases have been registered yet.</td></tr>}
+            </tbody></table>
           </div>
         </section>
-        <section className="panel">
-          <div className="panel-header"><div><span>CATEGORIES</span><h3>Distribution</h3></div></div>
-          <div className="category-list">
-            {data.categories.length ? data.categories.slice(0, 5).map((row: any, i: number) => (
-              <div className="category-row" key={row.category}><span className={`category-dot dot-${i}`} /><span>{row.category}</span><strong>{row.count}</strong></div>
-            )) : <p className="dashboard-empty">No cases have been categorized yet.</p>}
-          </div>
-        </section>
+        <aside className="dashboard-side-stack" aria-label="Case insights">
+          <section className="panel dashboard-status-panel">
+            <div className="panel-header"><div><span>WORKLOAD</span><h3>Cases by status</h3></div></div>
+            <div className="status-bars">
+              {data.statuses.length ? data.statuses.map((row) => {
+                const percent = statusTotal ? Math.round((row.count / statusTotal) * 100) : 0;
+                return <div className="status-row" key={row.status}><span>{row.status}</span><div className="track" role="img" aria-label={`${percent}% of cases`}><div style={{ width: `${percent}%` }} /></div><strong>{row.count}</strong></div>;
+              }) : <p className="dashboard-empty">No case activity to display yet.</p>}
+            </div>
+          </section>
+          <section className="panel dashboard-category-panel">
+            <div className="panel-header"><div><span>INTAKE PROFILE</span><h3>Cases by category</h3></div></div>
+            <div className="category-list">
+              {data.categories.length ? data.categories.slice(0, 5).map((row, i) => (
+                <div className="category-row" key={row.category}><span className={`category-dot dot-${i}`} /><span>{row.category}</span><strong>{row.count}</strong></div>
+              )) : <p className="dashboard-empty">No cases have been categorized yet.</p>}
+            </div>
+          </section>
+          <section className="panel ai-panel dashboard-ai-panel">
+            <div className="ai-panel-heading">
+              <div><div className="eyebrow">AGGREGATE DATA ONLY</div><h3>Workload insights</h3></div>
+              <div className="ai-dashboard-actions">
+                <button className="secondary" onClick={() => setActive("AI Assistant")}>AI Assistant</button>
+                <button className="secondary" onClick={generateTrendInsight} disabled={!ai.enabled || aiLoading}>
+                  {aiLoading ? "Generating..." : "Generate"}
+                </button>
+              </div>
+            </div>
+            {!ai.checked ? <p className="ai-help">Checking AI service availability...</p> :
+              ai.error ? <p className="ai-help ai-error">{ai.error}</p> :
+              !ai.enabled ? <p className="ai-help">{aiUnavailableMessage(ai.unavailableReason)}</p> :
+              <p className="ai-help">Summaries use aggregate counts only. Individual case text is not sent.</p>}
+            {aiError && <p className="ai-error">{aiError}</p>}
+            {aiInsight && <div className="ai-output"><strong>AI draft · verify before relying on it</strong><p>{aiInsight}</p></div>}
+          </section>
+        </aside>
       </div>
-      <section className="panel ai-panel">
-        <div className="ai-panel-heading">
-          <div><div className="eyebrow">AI ASSISTANT · AGGREGATE DATA ONLY</div><h3>Workload insights</h3></div>
-          <div className="ai-dashboard-actions">
-            <button className="secondary" onClick={() => setActive("AI Assistant")}>Open AI Assistant</button>
-            <button className="secondary" onClick={generateTrendInsight} disabled={!ai.enabled || aiLoading}>
-              {aiLoading ? "Generating..." : "Generate insight"}
-            </button>
-          </div>
-        </div>
-        {!ai.checked ? <p className="ai-help">Checking AI service availability...</p> :
-          ai.error ? <p className="ai-help ai-error">{ai.error}</p> :
-          !ai.enabled ? <p className="ai-help">{aiUnavailableMessage(ai.unavailableReason)}</p> :
-          <p className="ai-help">Generates a cautious summary from aggregate counts only. No individual case text is sent.</p>}
-        {aiError && <p className="ai-error">{aiError}</p>}
-        {aiInsight && <div className="ai-output"><strong>AI draft · verify before relying on it</strong><p>{aiInsight}</p></div>}
-      </section>
-      <section className="panel recent-panel">
-        <div className="panel-header"><div><span>RECENT ACTIVITY</span><h3>Latest cases</h3></div><button className="text-button" onClick={() => setActive("Cases")}>View all <ChevronRight size={15} /></button></div>
-        <div className="table-wrap">
-          <table><thead><tr><th>REFERENCE</th><th>CASE TITLE</th><th>STATUS</th><th>PRIORITY</th><th>ASSIGNEE</th></tr></thead><tbody>
-            {data.recent.length ? data.recent.map((c: CaseItem) => (
-              <tr key={c.id} onClick={() => setSelectedCase(c.id)}><td className="reference">{c.reference}</td><td><strong>{c.title}</strong><span>{c.category}</span></td><td><span className={`status status-${c.status.toLowerCase().replaceAll(" ", "-")}`}>{c.status}</span></td><td><span className={`priority priority-${c.priority}`}>{c.priority}</span></td><td>{c.assignee_name || "Unassigned"}</td></tr>
-            )) : <tr><td className="dashboard-empty-row" colSpan={5}>No cases have been registered yet.</td></tr>}
-          </tbody></table>
-        </div>
-      </section>
     </div>
   );
 }
@@ -699,7 +724,7 @@ function ComplainantPortal({ user, logout }: { user: User; logout: () => void })
     <div className="portal-shell">
       <header className="institution-masthead">
         <div className="masthead-identity">
-          <div className="masthead-mark"><img src={publicAsset("kenya-coat-of-arms-photo.jpg")} alt="Photograph of the Coat of Arms of Kenya" /></div>
+          <div className="masthead-mark" aria-hidden="true"><ShieldCheck size={19} /></div>
           <div><span>ADVOCATES COMPLAINTS COMMISSION</span><strong>Complainant Portal</strong></div>
         </div>
         <div className="portal-account"><span>{user.name}</span><button className="secondary" onClick={logout}><LogOut size={16} /> Sign out</button></div>
@@ -803,10 +828,10 @@ function AuthenticatedApp() {
     <div className="app-shell">
       <header className="institution-masthead">
         <div className="masthead-identity">
-          <div className="masthead-mark"><img src={publicAsset("kenya-coat-of-arms-photo.jpg")} alt="Photograph of the Coat of Arms of Kenya" /></div>
+          <div className="masthead-mark" aria-hidden="true"><ShieldCheck size={19} /></div>
           <div><span>ADVOCATES COMPLAINTS COMMISSION</span><strong>Legal Integrity System</strong></div>
         </div>
-        <div className="masthead-meta"><span className="kenya-stripe" aria-hidden="true"><i /><i /><i /></span><span>REPUBLIC OF KENYA</span><span className="masthead-divider" /><span>SECURE PORTAL</span></div>
+        <div className="masthead-meta"><span>AUTHORIZED STAFF WORKSPACE</span><span className="masthead-divider" /><span>SECURE PORTAL</span></div>
       </header>
       <Sidebar active={active} setActive={(value) => { setActive(value); setSelectedCase(null); }} user={tokenUser} logout={logout} />
       <main className="main-area">
