@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import {
   BarChart3, BriefcaseBusiness, FileText, LayoutDashboard, LogOut, Search,
   Settings, ShieldCheck, Upload, UserRound, Users, Plus, ChevronRight,
@@ -18,15 +18,6 @@ type PortalCase = {
   id: number; reference: string; title: string; category: string; status: string;
   created_at: string; updated_at: string;
 };
-
-function LoginBackdrop() {
-  return (
-    <>
-      <img className="login-backdrop-image login-backdrop-flag" src={publicAsset("kenyan-flag.jpg")} alt="" aria-hidden="true" />
-      <img className="login-backdrop-image login-backdrop-seal" src={publicAsset("kenya-coat-of-arms-photo.jpg")} alt="" aria-hidden="true" />
-    </>
-  );
-}
 
 const api = {
   async request(path: string, options: RequestInit = {}) {
@@ -87,53 +78,43 @@ function aiUnavailableMessage(reason: "not_configured" | "invalid_configuration"
     : "AI assistance is disabled. Configure an AI endpoint on the server to enable it.";
 }
 
-function StaticSignIn() {
-  const invitation = new URLSearchParams(window.location.search).get("invite") ?? "";
-  const [registering, setRegistering] = useState(Boolean(invitation));
+function LoginFrame({ children }: { children: ReactNode }) {
   return (
     <main className="login-page">
-      <LoginBackdrop />
-      <section className="login-brand">
-        <div className="brand-mark"><img src={publicAsset("kenya-coat-of-arms-photo.jpg")} alt="Coat of Arms of Kenya" /></div>
-        <h1>Legal Integrity<br />System</h1>
-        <p>Accountability and justice for Kenya</p>
-        <div className="login-brand-note">ADVOCATES COMPLAINTS COMMISSION</div>
-      </section>
-      <section className="login-panel">
-        {registering ? (
-          <div className="login-card">
-            <div className="eyebrow">INVITATION ONLY</div>
-            <h2>Create account</h2>
-            <p className="login-intro">Use the one-time invitation supplied by an ACC administrator.</p>
-            <div className="connection-notice">
-              <span className="connection-dot" />
-              <div><strong>Account service not connected</strong><small>This GitHub Pages interface cannot create accounts until a backend is configured.</small></div>
-            </div>
-            <label>Invitation code<input defaultValue={invitation} placeholder="One-time invitation code" disabled /></label>
-            <label>Invited email<input type="email" placeholder="name@organization.go.ke" disabled /></label>
-            <label>Password<input type="password" placeholder="At least 12 characters" disabled /></label>
-            <label>Confirm password<input type="password" placeholder="Re-enter your password" disabled /></label>
-            <button className="primary full" disabled>Create account unavailable</button>
-            <button type="button" className="login-switch" onClick={() => setRegistering(false)}>Back to sign in</button>
+      <div className="login-layout">
+        <header className="login-brand">
+          <div className="login-brand-mark" aria-hidden="true">LI</div>
+          <div className="login-brand-copy">
+            <span>ADVOCATES COMPLAINTS COMMISSION</span>
+            <h1>Legal Integrity System</h1>
+            <p>Secure case management workspace</p>
           </div>
-        ) : (
-          <div className="login-card">
-            <div className="eyebrow">AUTHORIZED ACCOUNT ACCESS</div>
-            <h2>Sign in</h2>
-            <p className="login-intro">Access the case management workspace securely.</p>
-            <div className="connection-notice">
-              <span className="connection-dot" />
-              <div><strong>Sign-in service not connected</strong><small>This GitHub Pages interface is static. No credentials or case data are accepted here.</small></div>
-            </div>
-            <label>Email address<input type="email" placeholder="name@organization.go.ke" disabled /></label>
-            <label>Password<input type="password" placeholder="Enter your password" disabled /></label>
-            <button className="primary full" disabled>Sign-in unavailable</button>
-            <div className="login-footer">Staff and complainant accounts are invitation-only.</div>
-            <button type="button" className="login-switch" onClick={() => setRegistering(true)}>Have an invitation? Create account</button>
-          </div>
-        )}
-      </section>
+        </header>
+        <section className="login-panel">{children}</section>
+        <footer className="login-trust-footer">Authorized users only · Invitation-based access</footer>
+      </div>
     </main>
+  );
+}
+
+function StaticSignIn() {
+  const invitation = new URLSearchParams(window.location.search).get("invite") ?? "";
+  return (
+    <LoginFrame>
+      <section className="login-card">
+        <div className="eyebrow">SECURE ACCOUNT ACCESS</div>
+        <h2>{invitation ? "Registration unavailable" : "Sign in"}</h2>
+        <p className="login-intro">
+          {invitation
+            ? "Invitation registration is available only in the full application."
+            : "This static site does not accept credentials or case data. Use the full application to sign in."}
+        </p>
+        <div className="login-static-notice" role="status">
+          <strong>Sign-in service not connected</strong>
+          <span>The API and database are not available on this static page.</span>
+        </div>
+      </section>
+    </LoginFrame>
   );
 }
 
@@ -146,17 +127,33 @@ function Login({ onLogin }: { onLogin: (user: User) => void }) {
   const [invitation, setInvitation] = useState(invitationFromUrl);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [emailError, setEmailError] = useState("");
+  const [passwordError, setPasswordError] = useState("");
+  const [invalidCredentials, setInvalidCredentials] = useState(false);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    setLoading(true);
+    const emailField = e.currentTarget.querySelector<HTMLInputElement>("#login-email");
+    const nextEmailError = !email.trim()
+      ? "Enter your email address."
+      : emailField && !emailField.validity.valid
+        ? "Enter a valid email address."
+        : "";
+    const nextPasswordError = password ? "" : "Enter your password.";
+    setEmailError(nextEmailError);
+    setPasswordError(nextPasswordError);
     setError("");
+    setInvalidCredentials(false);
+    if (nextEmailError || nextPasswordError) return;
+    setLoading(true);
     try {
-      const data = await api.request("/api/auth/login", { method: "POST", body: JSON.stringify({ email, password }) });
+      const data = await api.request("/api/auth/login", { method: "POST", body: JSON.stringify({ email: email.trim(), password }) });
       localStorage.setItem("lis_token", data.token);
       onLogin(data.user);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Login failed");
+      const message = err instanceof Error ? err.message : "Login failed";
+      setError(message);
+      setInvalidCredentials(message === "Invalid email or password");
     } finally {
       setLoading(false);
     }
@@ -185,52 +182,78 @@ function Login({ onLogin }: { onLogin: (user: User) => void }) {
   }
 
   return (
-    <main className="login-page">
-      <LoginBackdrop />
-      <section className="login-brand">
-        <div className="brand-mark"><img src={publicAsset("kenya-coat-of-arms-photo.jpg")} alt="Coat of Arms of Kenya" /></div>
-        <h1>Legal Integrity<br />System</h1>
-        <p>Accountability and justice for Kenya</p>
-      </section>
-      <section className="login-panel">
-        {registering ? (
-          <form className="login-card" onSubmit={register}>
-            <div className="eyebrow">INVITATION ONLY</div>
-            <h2>Create account</h2>
-            <p className="login-intro">Register with a one-time invitation from an ACC administrator.</p>
-            {error && <div className="alert">{error}</div>}
-            <label>Invitation code
-              <input value={invitation} onChange={(e) => setInvitation(e.target.value)} autoComplete="one-time-code" required />
-            </label>
-            <label>Invited email
-              <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" required />
-            </label>
-            <label>Password
-              <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} minLength={12} autoComplete="new-password" required />
-            </label>
-            <label>Confirm password
-              <input type="password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} minLength={12} autoComplete="new-password" required />
-            </label>
-            <button className="primary full" disabled={loading}>{loading ? "Creating account..." : "Create account"}</button>
-            <button type="button" className="login-switch" onClick={() => { setError(""); setRegistering(false); }}>Back to sign in</button>
-          </form>
-        ) : (
-          <form className="login-card" onSubmit={submit}>
-            <div className="eyebrow">AUTHORIZED ACCOUNT ACCESS</div>
-            <h2>Sign in</h2>
-            {error && <div className="alert">{error}</div>}
-            <label>Email address
-              <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" required />
-            </label>
-            <label>Password
-              <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" required />
-            </label>
-            <button className="primary full" disabled={loading}>{loading ? "Signing in..." : "Sign in"}</button>
-            <button type="button" className="login-switch" onClick={() => { setError(""); setRegistering(true); }}>Have an invitation? Create account</button>
-          </form>
-        )}
-      </section>
-    </main>
+    <LoginFrame>
+      {registering ? (
+        <form className="login-card" onSubmit={register}>
+          <div className="eyebrow">INVITATION ONLY</div>
+          <h2>Create account</h2>
+          <p className="login-intro">Register with a one-time invitation from an ACC administrator.</p>
+          {error && <div id="registration-error" className="alert" role="alert" aria-live="assertive">{error}</div>}
+          <div className="login-field">
+            <label htmlFor="invitation-code">Invitation code</label>
+            <input id="invitation-code" name="invitation" value={invitation} onChange={(e) => setInvitation(e.target.value)} autoComplete="one-time-code" required />
+          </div>
+          <div className="login-field">
+            <label htmlFor="registration-email">Invited email</label>
+            <input id="registration-email" name="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" required />
+          </div>
+          <div className="login-field">
+            <label htmlFor="registration-password">Password</label>
+            <input id="registration-password" name="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} minLength={12} autoComplete="new-password" required />
+          </div>
+          <div className="login-field">
+            <label htmlFor="registration-password-confirm">Confirm password</label>
+            <input id="registration-password-confirm" name="confirmPassword" type="password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} minLength={12} autoComplete="new-password" required />
+          </div>
+          <button className="primary full" disabled={loading} aria-busy={loading}>
+            {loading && <span className="button-spinner" aria-hidden="true" />}
+            {loading ? "Creating account..." : "Create account"}
+          </button>
+          <button type="button" className="login-switch" onClick={() => { setError(""); setRegistering(false); }}>Back to sign in</button>
+        </form>
+      ) : (
+        <form className="login-card" onSubmit={submit} noValidate>
+          <div className="eyebrow">SECURE ACCOUNT ACCESS</div>
+          <h2>Sign in</h2>
+          <p className="login-intro">Enter your account credentials to continue.</p>
+          {error && <div id="login-error" className="alert" role="alert" aria-live="assertive">{error}</div>}
+          <div className="login-field">
+            <label htmlFor="login-email">Email address</label>
+            <input
+              id="login-email"
+              name="email"
+              type="email"
+              value={email}
+              onChange={(e) => { setEmail(e.target.value); setEmailError(""); setError(""); setInvalidCredentials(false); }}
+              autoComplete="username"
+              aria-invalid={Boolean(emailError || invalidCredentials)}
+              aria-errormessage={emailError ? "login-email-error" : invalidCredentials ? "login-error" : undefined}
+              required
+            />
+            {emailError && <span id="login-email-error" className="field-error">{emailError}</span>}
+          </div>
+          <div className="login-field">
+            <label htmlFor="login-password">Password</label>
+            <input
+              id="login-password"
+              name="password"
+              type="password"
+              value={password}
+              onChange={(e) => { setPassword(e.target.value); setPasswordError(""); setError(""); setInvalidCredentials(false); }}
+              autoComplete="current-password"
+              aria-invalid={Boolean(passwordError || invalidCredentials)}
+              aria-errormessage={passwordError ? "login-password-error" : invalidCredentials ? "login-error" : undefined}
+              required
+            />
+            {passwordError && <span id="login-password-error" className="field-error">{passwordError}</span>}
+          </div>
+          <button className="primary full login-submit" disabled={loading} aria-busy={loading}>
+            {loading && <span className="button-spinner" aria-hidden="true" />}
+            {loading ? "Signing in..." : "Sign in"}
+          </button>
+        </form>
+      )}
+    </LoginFrame>
   );
 }
 
