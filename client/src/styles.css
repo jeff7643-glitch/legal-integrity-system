@@ -1318,8 +1318,42 @@ td span { color: #718092; }
   align-items: start;
   gap: 14px;
 }
+.dashboard-main-stack { min-width: 0; display: grid; align-content: start; gap: 12px; }
 .dashboard-recent-panel { min-width: 0; }
 .dashboard-recent-panel tbody tr { cursor: default; }
+.dashboard-workflow-panel .panel-header { height: 58px; }
+.dashboard-workflow-stages {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 12px;
+  list-style: none;
+}
+.dashboard-workflow-stages li {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 8px;
+  background: #f7f9fa;
+  border: 1px solid #e6ebef;
+  border-radius: 6px;
+}
+.workflow-stage-number {
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  color: var(--green-deep);
+  background: #eaf1ec;
+  border-radius: 50%;
+  font-size: 9px;
+  font-weight: 700;
+}
+.workflow-stage-label { overflow: hidden; color: #536779; font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+.dashboard-workflow-stages strong { color: var(--navy-deep); font-size: 15px; }
 .dashboard-side-stack { min-width: 0; display: grid; gap: 12px; }
 .dashboard-side-stack .panel-header { height: 58px; padding: 0 15px; }
 .dashboard-side-stack .panel-header span { font-size: 9px; }
@@ -1367,4 +1401,5 @@ td span { color: #718092; }
   .dashboard-process-action { justify-content: center; }
   .dashboard-side-stack { grid-template-columns: minmax(0, 1fr); }
   .dashboard-ai-panel { grid-column: auto; }
+  .dashboard-workflow-stages { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

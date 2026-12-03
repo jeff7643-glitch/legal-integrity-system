@@ -338,6 +338,13 @@ function Dashboard({ setActive, setSelectedCase, onOpenIntake, onSearch }: {
     </div>
   );
   const statusTotal = data.statuses.reduce((sum, row) => sum + row.count, 0);
+  const statusCounts = new Map(data.statuses.map((row) => [row.status, row.count]));
+  const caseStages = [
+    { label: "New intake", count: statusCounts.get("New") ?? 0 },
+    { label: "Review", count: statusCounts.get("Under Review") ?? 0 },
+    { label: "Investigation", count: (statusCounts.get("Investigating") ?? 0) + (statusCounts.get("Awaiting Evidence") ?? 0) },
+    { label: "Outcome", count: (statusCounts.get("Resolved") ?? 0) + (statusCounts.get("Closed") ?? 0) }
+  ];
   const stats = [
     ["Total cases", data.stats.total, BriefcaseBusiness, "navy"],
     ["Active cases", data.stats.active, Clock3, "blue"],
@@ -371,22 +378,36 @@ function Dashboard({ setActive, setSelectedCase, onOpenIntake, onSearch }: {
         ))}
       </div>
       <div className="dashboard-content-grid">
-        <section className="panel recent-panel dashboard-recent-panel">
-          <div className="panel-header"><div><span>CASE REGISTER</span><h3>Recent case activity</h3></div><button className="text-button" onClick={() => setActive("Cases")}>View all <ChevronRight size={15} /></button></div>
-          <div className="table-wrap">
-            <table><thead><tr><th>REFERENCE</th><th>CASE TITLE</th><th>STATUS</th><th>PRIORITY</th><th>ASSIGNEE</th></tr></thead><tbody>
-              {data.recent.length ? data.recent.map((c) => (
-                <tr key={c.id}>
-                  <td><button className="reference case-reference-link" onClick={() => setSelectedCase(c.id)} aria-label={`Open case ${c.reference}`}>{c.reference}</button></td>
-                  <td><strong>{c.title}</strong><span>{c.category}</span></td>
-                  <td><span className={`status status-${c.status.toLowerCase().replaceAll(" ", "-")}`}>{c.status}</span></td>
-                  <td><span className={`priority priority-${c.priority}`}>{c.priority}</span></td>
-                  <td>{c.assignee_name || "Unassigned"}</td>
-                </tr>
-              )) : <tr><td className="dashboard-empty-row" colSpan={5}>No cases have been registered yet.</td></tr>}
-            </tbody></table>
-          </div>
-        </section>
+        <div className="dashboard-main-stack">
+          <section className="panel recent-panel dashboard-recent-panel">
+            <div className="panel-header"><div><span>CASE REGISTER</span><h3>Recent case activity</h3></div><button className="text-button" onClick={() => setActive("Cases")}>View all <ChevronRight size={15} /></button></div>
+            <div className="table-wrap">
+              <table><thead><tr><th>REFERENCE</th><th>CASE TITLE</th><th>STATUS</th><th>PRIORITY</th><th>ASSIGNEE</th></tr></thead><tbody>
+                {data.recent.length ? data.recent.map((c) => (
+                  <tr key={c.id}>
+                    <td><button className="reference case-reference-link" onClick={() => setSelectedCase(c.id)} aria-label={`Open case ${c.reference}`}>{c.reference}</button></td>
+                    <td><strong>{c.title}</strong><span>{c.category}</span></td>
+                    <td><span className={`status status-${c.status.toLowerCase().replaceAll(" ", "-")}`}>{c.status}</span></td>
+                    <td><span className={`priority priority-${c.priority}`}>{c.priority}</span></td>
+                    <td>{c.assignee_name || "Unassigned"}</td>
+                  </tr>
+                )) : <tr><td className="dashboard-empty-row" colSpan={5}>No cases have been registered yet.</td></tr>}
+              </tbody></table>
+            </div>
+          </section>
+          <section className="panel dashboard-workflow-panel">
+            <div className="panel-header"><div><span>CASE LIFECYCLE</span><h3>Work moving through the process</h3></div></div>
+            <ol className="dashboard-workflow-stages">
+              {caseStages.map((stage, index) => (
+                <li key={stage.label}>
+                  <span className="workflow-stage-number">0{index + 1}</span>
+                  <span className="workflow-stage-label">{stage.label}</span>
+                  <strong>{stage.count}</strong>
+                </li>
+              ))}
+            </ol>
+          </section>
+        </div>
         <aside className="dashboard-side-stack" aria-label="Case insights">
           <section className="panel dashboard-status-panel">
             <div className="panel-header"><div><span>WORKLOAD</span><h3>Cases by status</h3></div></div>
