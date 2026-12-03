@@ -249,7 +249,7 @@ function Sidebar({ active, setActive, user, logout }: { active: string; setActiv
       <nav>
         <div className="nav-label">WORKSPACE</div>
         {items.map(([label, Icon]) => (
-          <button key={label} aria-label={label} title={label} className={active === label ? "nav-item active" : "nav-item"} onClick={() => setActive(label)}>
+          <button key={label} aria-label={label} aria-current={active === label ? "page" : undefined} title={label} className={active === label ? "nav-item active" : "nav-item"} onClick={() => setActive(label)}>
             <Icon size={19} /><span>{label}</span>
           </button>
         ))}
@@ -305,26 +305,20 @@ function Dashboard({ setActive, setSelectedCase, onOpenIntake, onSearch }: {
         <div className="page-heading"><div className="eyebrow">ACC · CASE OVERSIGHT</div><h1>Dashboard</h1><p>Stay on top of intake, priority and case progress.</p></div>
         <div className="top-actions"><button className="icon-button" aria-label="Notifications" title="No new notifications"><Bell size={19} /></button><button className="primary" onClick={onOpenIntake}><Plus size={17} /> New case</button></div>
       </header>
-      <section className="welcome-hero">
-        <div className="welcome-copy">
-          <div className="hero-kicker"><span /> ACCOUNTABILITY &amp; JUSTICE</div>
-          <h2>Every complaint deserves a fair hearing.</h2>
-          <p>A considered, transparent path from intake to resolution—built around the people and cases we serve.</p>
-          <form className="hero-search" onSubmit={(event) => { event.preventDefault(); onSearch(caseLookup.trim()); }}>
-            <Search size={17} />
-            <input aria-label="Search cases" placeholder="Search a case reference or title" value={caseLookup} onChange={(event) => setCaseLookup(event.target.value)} />
-            <button type="submit">Search</button>
-          </form>
+      <section className="dashboard-intro">
+        <div className="dashboard-intro-copy">
+          <div className="eyebrow">CASEWORK OVERVIEW</div>
+          <h2>Complaint casework</h2>
+          <p>Monitor intake, priority and case progress.</p>
         </div>
-        <div className="hero-art" aria-hidden="true">
-          <img className="hero-flag" src={publicAsset("kenyan-flag.jpg")} alt="" />
-          <div className="hero-image-shade" />
-          <div className="hero-seal"><img src={publicAsset("kenya-coat-of-arms.jpg")} alt="" /></div>
-          <div className="hero-caption">JUSTICE · INTEGRITY · SERVICE</div>
-        </div>
+        <form className="dashboard-search" onSubmit={(event) => { event.preventDefault(); onSearch(caseLookup.trim()); }}>
+          <Search size={17} aria-hidden="true" />
+          <input aria-label="Search cases" placeholder="Search reference, title or complainant" value={caseLookup} onChange={(event) => setCaseLookup(event.target.value)} />
+          <button className="secondary" type="submit">Search</button>
+        </form>
       </section>
       <section className="portal-services">
-        <div className="services-heading"><div><div className="eyebrow">ONLINE SERVICES</div><h3>How can we help?</h3></div><span>Choose a service to get started</span></div>
+        <div className="services-heading"><div><div className="eyebrow">WORKSPACE SHORTCUTS</div><h3>Common actions</h3></div><span>Quick access</span></div>
         <div className="service-shortcuts">
           <button className="service-shortcut" onClick={onOpenIntake}><span className="shortcut-icon red"><Plus size={19} /></span><span><strong>Submit a complaint</strong><small>Start a new case record</small></span><ArrowRight size={16} /></button>
           <button className="service-shortcut" onClick={() => onSearch(caseLookup.trim())}><span className="shortcut-icon green"><Search size={18} /></span><span><strong>Track a case</strong><small>Find status and activity</small></span><ArrowRight size={16} /></button>
@@ -341,17 +335,17 @@ function Dashboard({ setActive, setSelectedCase, onOpenIntake, onSearch }: {
         <section className="panel">
           <div className="panel-header"><div><span>CASE STATUS</span><h3>Cases by status</h3></div></div>
           <div className="status-bars">
-            {data.statuses.map((row: any) => (
+            {data.statuses.length ? data.statuses.map((row: any) => (
               <div className="status-row" key={row.status}><span>{row.status}</span><div className="track"><div style={{ width: `${Math.max(12, row.count * 18)}%` }} /></div><strong>{row.count}</strong></div>
-            ))}
+            )) : <p className="dashboard-empty">No case activity to display yet.</p>}
           </div>
         </section>
         <section className="panel">
           <div className="panel-header"><div><span>CATEGORIES</span><h3>Distribution</h3></div></div>
           <div className="category-list">
-            {data.categories.slice(0, 5).map((row: any, i: number) => (
+            {data.categories.length ? data.categories.slice(0, 5).map((row: any, i: number) => (
               <div className="category-row" key={row.category}><span className={`category-dot dot-${i}`} /><span>{row.category}</span><strong>{row.count}</strong></div>
-            ))}
+            )) : <p className="dashboard-empty">No cases have been categorized yet.</p>}
           </div>
         </section>
       </div>
@@ -372,18 +366,13 @@ function Dashboard({ setActive, setSelectedCase, onOpenIntake, onSearch }: {
         {aiError && <p className="ai-error">{aiError}</p>}
         {aiInsight && <div className="ai-output"><strong>AI draft · verify before relying on it</strong><p>{aiInsight}</p></div>}
       </section>
-      <section className="commitment-card">
-        <img src={publicAsset("justice-gavel.jpg")} alt="" />
-        <div className="commitment-copy"><div className="eyebrow">JUSTICE IN ACTION</div><h3>Fair process. Clear records. Accountable outcomes.</h3><p>Designed to help complaints move forward with care, consistency and transparency.</p></div>
-        <div className="commitment-stamp"><ShieldCheck size={22} /><span>INTEGRITY<br />IN SERVICE</span></div>
-      </section>
       <section className="panel recent-panel">
         <div className="panel-header"><div><span>RECENT ACTIVITY</span><h3>Latest cases</h3></div><button className="text-button" onClick={() => setActive("Cases")}>View all <ChevronRight size={15} /></button></div>
         <div className="table-wrap">
           <table><thead><tr><th>REFERENCE</th><th>CASE TITLE</th><th>STATUS</th><th>PRIORITY</th><th>ASSIGNEE</th></tr></thead><tbody>
-            {data.recent.map((c: CaseItem) => (
+            {data.recent.length ? data.recent.map((c: CaseItem) => (
               <tr key={c.id} onClick={() => setSelectedCase(c.id)}><td className="reference">{c.reference}</td><td><strong>{c.title}</strong><span>{c.category}</span></td><td><span className={`status status-${c.status.toLowerCase().replaceAll(" ", "-")}`}>{c.status}</span></td><td><span className={`priority priority-${c.priority}`}>{c.priority}</span></td><td>{c.assignee_name || "Unassigned"}</td></tr>
-            ))}
+            )) : <tr><td className="dashboard-empty-row" colSpan={5}>No cases have been registered yet.</td></tr>}
           </tbody></table>
         </div>
       </section>
